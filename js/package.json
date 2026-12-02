@@ -1,0 +1,35 @@
+{
+  "name": "ts-pneu-website",
+  "version": "1.0.0",
+  "description": "Site web professionnel pour TS Pneu - Centre de vente et remplacement de pneumatiques",
+  "main": "index.html",
+  "scripts": {
+    "start": "start index.html",
+    "serve": "python -m http.server 8000",
+    "dev": "live-server --port=3000 --open=index.html"
+  },
+  "keywords": [
+    "pneumatiques",
+    "pneus",
+    "audincourt",
+    "montage",
+    "equilibrage",
+    "nexen",
+    "ts-pneu"
+  ],
+  "author": "TS Pneu",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "."
+  },
+  "homepage": ".",
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}

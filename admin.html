@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#101114">
+    <title>Administration devis | TS PNEUS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #101114;
+            --panel: #181a1f;
+            --panel-raised: #202228;
+            --line: #30333b;
+            --text: #f4f4f2;
+            --muted: #9da1aa;
+            --orange: #ff6600;
+            --green: #20c56b;
+            --red: #ff6b64;
+            --font: 'DM Sans', sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        html { background: var(--bg); }
+        body { margin: 0; color: var(--text); background: var(--bg); font: 15px/1.5 var(--font); }
+        button, input, textarea, select { font: inherit; }
+        button { color: inherit; }
+        [hidden] { display: none !important; }
+
+        .lock-screen {
+            min-height: 100svh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: radial-gradient(ellipse at 50% 20%, #282018 0, #151517 34%, #101114 72%);
+        }
+        .lock-panel { width: min(100%, 390px); padding: 34px; border: 1px solid #39332e; border-top: 3px solid var(--orange); background: #191a1d; box-shadow: 0 24px 80px #0008; }
+        .brand { display: flex; align-items: center; gap: 12px; font: 800 20px/1 'Orbitron', sans-serif; letter-spacing: 0; }
+        .brand-mark { display: block; width: 42px; aspect-ratio: 1; border-radius: 50%; background: #fff; object-fit: contain; }
+        .lock-panel h1 { margin: 30px 0 6px; font-size: 24px; }
+        .lock-panel p { margin: 0 0 24px; color: var(--muted); }
+        .lock-panel form { display: grid; gap: 12px; }
+        .lock-error { min-height: 22px; color: var(--red); font-size: 13px; }
+
+        .app-header { position: sticky; z-index: 5; top: 0; display: flex; align-items: center; justify-content: space-between; min-height: 70px; padding: 12px clamp(16px, 4vw, 52px); border-bottom: 1px solid var(--line); background: #141518ed; backdrop-filter: blur(14px); }
+        .app-header .brand { font-size: 16px; }
+        .app-header .brand-mark { width: 36px; }
+        .header-actions, .toolbar, .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .app-layout { width: min(1480px, 100%); margin: 0 auto; padding: 30px clamp(16px, 4vw, 52px) 72px; }
+        .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
+        .eyebrow { color: var(--orange); font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+        h1, h2, h3, p { margin-top: 0; }
+        .page-heading h1 { margin: 4px 0 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: 0; }
+        .page-heading p { margin: 7px 0 0; color: var(--muted); }
+        .tabs { display: flex; gap: 6px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+        .tab { position: relative; padding: 12px 16px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+        .tab[aria-selected="true"] { color: var(--text); }
+        .tab[aria-selected="true"]::after { position: absolute; right: 12px; bottom: -1px; left: 12px; height: 2px; background: var(--orange); content: ''; }
+        .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, .92fr); align-items: start; gap: 20px; }
+        .stack { display: grid; gap: 16px; min-width: 0; }
+        .panel { min-width: 0; padding: 20px; border: 1px solid var(--line); background: var(--panel); }
+        .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+        .panel-heading h2, .panel-heading h3 { margin: 0; font-size: 17px; }
+        .panel-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+        .section-title { margin: 0 0 12px; color: #d7d8da; font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+        .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .field-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .field { display: grid; align-content: start; gap: 6px; min-width: 0; }
+        .field.full { grid-column: 1 / -1; }
+        label { color: #c9cbd0; font-size: 12px; font-weight: 600; }
+        input, textarea, select {
+            width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid #393c44; border-radius: 2px;
+            outline: 0; background: #111216; color: var(--text); transition: border-color .15s, box-shadow .15s;
+        }
+        input:focus, textarea:focus, select:focus { border-color: var(--orange); box-shadow: 0 0 0 2px #ff660025; }
+        textarea { min-height: 122px; resize: vertical; }
+        .import-area { min-height: 164px; font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
+        .hint { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+        .status { min-height: 20px; margin-top: 8px; color: var(--green); font-size: 13px; }
+        .status.error { color: var(--red); }
+        .divider { height: 1px; margin: 19px 0; background: var(--line); }
+        .group-editor { margin-top: 14px; padding: 15px; border: 1px solid #383b43; background: #141519; }
+        .group-title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; margin-bottom: 12px; }
+        .item-row { display: grid; grid-template-columns: minmax(110px, 1fr) 64px 105px 86px 75px 36px; gap: 7px; align-items: end; margin: 8px 0; }
+        .item-row label { display: none; }
+        .item-row input, .item-row select { padding: 8px 7px; font-size: 12px; }
+        .item-row .icon-button { align-self: end; }
+        .inline-add { margin-top: 12px; }
+        .preview-panel { position: sticky; top: 92px; }
+        .preview-actions { display: flex; gap: 8px; }
+        .preview-placeholder { display: grid; min-height: 480px; place-content: center; padding: 28px; border: 1px dashed #42454e; color: var(--muted); text-align: center; }
+        .preview-placeholder strong { display: block; margin-bottom: 6px; color: var(--text); font-size: 17px; }
+        .preview-content { padding: 18px; border: 1px solid #373941; background: #121317; }
+        .preview-topline { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 2px solid var(--orange); }
+        .preview-topline h3 { margin: 0; font: 700 16px 'Orbitron', sans-serif; }
+        .preview-topline p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+        .preview-number { text-align: right; font-size: 12px; }
+        .preview-number strong { display: block; font-size: 15px; }
+        .preview-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 0; font-size: 12px; }
+        .preview-parties span { display: block; margin-bottom: 3px; color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+        .preview-group { margin-top: 12px; }
+        .preview-group h4 { margin: 0 0 5px; font-size: 12px; }
+        .preview-line, .preview-total { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid #2e3037; font-size: 11px; }
+        .preview-total { justify-content: flex-end; gap: 24px; border: 0; font-weight: 700; }
+        .preview-total strong { min-width: 82px; text-align: right; }
+        .preview-grand { margin-top: 8px; padding: 10px; background: #282018; color: #fff; font-weight: 700; }
+        .reprise-detail-text { margin-top: 4px; color: #aeb1b8; font-size: .85em; font-style: italic; white-space: pre-wrap; }
+        .preview-terms { margin-top: 14px; padding-top: 10px; border-top: 1px solid #2e3037; color: var(--muted); font-size: 11px; }
+        .preview-terms h4 { margin: 0 0 5px; color: var(--text); font-size: 11px; }
+        .preview-terms p { margin: 3px 0; white-space: pre-wrap; }
+        .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .tool-tile { min-height: 150px; padding: 20px; border: 1px solid var(--line); background: var(--panel); }
+        .tool-tile h2 { margin: 0 0 7px; font-size: 17px; }
+        .tool-tile p { margin-bottom: 16px; color: var(--muted); font-size: 13px; }
+        .button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 9px 13px; border: 1px solid #454851; border-radius: 2px; background: #24262c; color: var(--text); font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+        .button:hover { border-color: #777b86; background: #2b2e35; }
+        .button:active { transform: translateY(1px); }
+        .button.primary { border-color: var(--orange); background: var(--orange); color: #15110e; }
+        .button.primary:hover { background: #ff7b24; }
+        .button.whatsapp { border-color: #1a9f56; background: #176f40; color: #fff; }
+        .button.ghost { background: transparent; }
+        .button.small { min-height: 34px; padding: 6px 9px; font-size: 12px; }
+        .icon-button { display: grid; width: 36px; height: 38px; place-items: center; border: 1px solid #454851; background: #24262c; color: #c8cbd0; cursor: pointer; }
+        .icon-button:hover { border-color: var(--red); color: var(--red); }
+        .quick-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+        .quick-list li + li { margin-top: 7px; }
+        .lock-note { margin-top: 15px; color: #777b84; font-size: 11px; }
+
+        .print-sheet { display: none; }
+        @media (max-width: 1020px) {
+            .workspace { grid-template-columns: 1fr; }
+            .preview-panel { position: static; }
+        }
+        @media (max-width: 680px) {
+            .app-header { min-height: 62px; }
+            .app-header .brand { font-size: 13px; }
+            .app-header .brand-mark { width: 31px; }
+            .app-header .button { min-height: 36px; padding: 7px 9px; font-size: 12px; }
+            .app-layout { padding-top: 22px; }
+            .page-heading { align-items: start; flex-direction: column; }
+            .panel { padding: 15px; }
+            .preview-panel .panel-heading { align-items: flex-start; flex-wrap: wrap; }
+            .preview-actions { margin-left: auto; }
+            .item-row .icon-button { width: 35px; }
+            .field-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .item-row { grid-template-columns: minmax(0, 1fr) 62px 84px 36px; }
+            .item-row .field:nth-child(4), .item-row .field:nth-child(5) { grid-row: 2; }
+            .item-row .icon-button { grid-column: 4; grid-row: 1; }
+            .tool-grid { grid-template-columns: 1fr; }
+            .preview-content { padding: 12px; }
+        }
+        @page { size: A4; margin: 11mm 14mm; }
+        @media print {
+            :root { color-scheme: light; }
+            html, body { width: 100%; min-width: 0; min-height: 0; margin: 0; background: #fff !important; }
+            .lock-screen, #admin-app { display: none !important; }
+            .print-sheet { display: block !important; width: 100%; color: #171717; background: #fff; font: 9pt/1.1 Arial, sans-serif; }
+            .print-header { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 12mm; padding-bottom: 2mm; border-bottom: 2px solid #ff6600; }
+            .print-brand { display: flex; gap: 4mm; align-items: center; }
+            .print-logo { display: block; width: 23mm; height: 23mm; border-radius: 50%; background: #fff; object-fit: contain; }
+            .print-brand h1 { margin: 0 0 1mm; color: #191919; font: 800 16pt 'Orbitron', Arial, sans-serif; }
+            .print-brand h1 span { color: #ff6600; }
+            .print-brand p, .print-meta p { margin: 0; }
+            .print-meta { min-width: 43mm; text-align: right; }
+            .print-meta strong { display: block; font-size: 15pt; }
+            .print-parties { display: grid; grid-template-columns: 1fr; margin: 2mm 0; }
+            .print-parties > div { width: min(100%, 85mm); margin-left: auto; }
+            .print-parties h2, .print-section-title { margin: 0 0 2mm; color: #555; font-size: 9pt; letter-spacing: .4px; text-transform: uppercase; }
+            .print-parties p { margin: 0; }
+            .print-subject { margin: 2mm 0; padding: 1mm 2mm; background: #f1f1f1; }
+            .print-subject p { margin: 0; }
+            .print-option { margin: 0 0 2mm; }
+            .print-option h2 { margin: 0; padding: 1mm 2mm; background: #282828; color: white; font-size: 9pt; }
+            .print-option table { width: 100%; border-collapse: collapse; }
+            .print-option th, .print-option td { padding: .6mm 2mm; border-bottom: 1px solid #d6d6d6; text-align: left; }
+            .print-option th { background: #f1f1f1; font-size: 9pt; }
+            .print-option .numeric { text-align: right; white-space: nowrap; }
+            .print-totals { width: min(100%, 130mm); margin: 0 0 0 auto; }
+            .print-totals div { display: flex; justify-content: space-between; gap: 3mm; padding: 0; }
+            .print-totals .total { margin-top: .5mm; padding: .5mm 1mm; background: #f0f0f0; font-size: 9pt; font-weight: 700; }
+            .print-totals .print-deposit { display: block; margin-top: 0; font-size: 9pt; }
+            .print-tradein { margin: 1mm 0; padding: 1mm; border: 1px solid #aaa; }
+            .print-tradein p { margin: 1mm 0 0; }
+            .print-tradein-details { margin: 1mm 0 0; color: #555; font-size: 9pt; font-style: italic; white-space: pre-wrap; }
+            .print-terms { margin-top: 1mm; }
+            .print-terms h2, .print-acceptance h2 { margin: 0; font-size: 9pt; }
+            .print-terms ul { margin: 0; padding-left: 5mm; }
+            .print-terms li { margin: 0; }
+            .print-acceptance { margin-top: 1mm; padding-top: 1mm; border-top: 1px solid #888; }
+            .print-acceptance p { margin: 1mm 0; }
+            .print-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 4mm; margin: 1mm 0; }
+            .print-check { border: 1px solid #bbb; padding: 1mm; }
+            .print-signature { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; margin-top: 1mm; }
+            .print-signature div { min-height: 8mm; border-bottom: 1px dotted #777; }
+            .print-legal { margin: 4mm 0 0; color: #555; font-size: 8pt; }
+            .print-footer { margin-top: 2mm; padding-top: 1mm; border-top: 1px solid #ccc; color: #555; font-size: 8pt; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <section class="lock-screen" id="lock-screen" aria-labelledby="lock-title">
+        <div class="lock-panel">
+            <div class="brand"><img class="brand-mark" src="images/LogoTSpneus.png" alt="Logo TS PNEUS"><span>TS PNEUS</span></div>
+            <h1 id="lock-title">Espace administration</h1>
+            <p>Saisissez le code local pour ouvrir le générateur de devis.</p>
+            <form id="unlock-form">
+                <label for="admin-code">Code d'accès</label>
+                <input id="admin-code" type="password" autocomplete="current-password" required autofocus>
+                <span class="lock-error" id="lock-error" role="status" aria-live="polite"></span>
+                <button class="button primary" type="submit">Déverrouiller</button>
+            </form>
+            <p class="lock-note">Verrouillage d'interface local, sans authentification serveur.</p>
+        </div>
+    </section>
+
+    <div id="admin-app" hidden>
+        <header class="app-header">
+            <a class="brand" href="index.html" aria-label="Retour au site TS PNEUS"><img class="brand-mark" src="images/LogoTSpneus.png" alt=""><span>TS PNEUS <span style="color:var(--muted);font:500 12px var(--font)">/ ADMIN</span></span></a>
+            <div class="header-actions">
+                <button class="button ghost small" type="button" id="lock-button">Verrouiller</button>
+                <a class="button ghost small" href="index.html">Retour au site</a>
+            </div>
+        </header>
+
+        <main class="app-layout">
+            <div class="page-heading">
+                <div><div class="eyebrow">Atelier · Documents commerciaux</div><h1>Générateur de devis</h1><p>Préparez, vérifiez et imprimez un devis personnalisé.</p></div>
+                <div class="toolbar"><button class="button" type="button" id="new-quote">Nouveau devis</button><button class="button primary" type="button" id="generate-top">Générer le devis officiel</button></div>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Sections administration">
+                <button class="tab" type="button" role="tab" id="tab-quote" aria-controls="view-quote" aria-selected="true">Devis</button>
+                <button class="tab" type="button" role="tab" id="tab-tools" aria-controls="view-tools" aria-selected="false">Outils rapides</button>
+            </div>
+
+            <section id="view-quote" role="tabpanel" aria-labelledby="tab-quote">
+                <div class="workspace">
+                    <div class="stack">
+                        <section class="panel" aria-labelledby="import-title">
+                            <div class="field" style="margin-bottom:16px"><label for="typeDocument">Type de document</label><select id="typeDocument" data-path="typeDocument"><option value="DEVIS">DEVIS</option><option value="FACTURE">FACTURE</option></select></div>
+                            <div class="panel-heading"><div><h2 id="import-title">Import rapide</h2><p>Collez les données structurées produites par votre assistant.</p></div><button class="button small" type="button" id="sample-button">Charger l'exemple</button></div>
+                            <label class="field" for="import-data"><span class="section-title">JSON ou CSV</span></label>
+                            <textarea class="import-area" id="import-data" spellcheck="false" placeholder='{"numero":"DEV-2026-0042","client":{"nom":"Société Exemple"},"items":[{"groupe":"Option 1","designation":"Pneu 4 saisons","quantite":4,"prixUnitaire":68,"typePrix":"HT","tva":20}]}'></textarea>
+                            <div class="button-row" style="margin-top:10px"><button class="button primary" type="button" id="import-button">Importer les données</button><button class="button" type="button" id="export-json">Exporter JSON</button><button class="button" type="button" id="export-csv">Exporter CSV</button><button class="button ghost" type="button" id="clear-import">Effacer</button></div>
+                            <p class="hint">JSON : typeDocument (DEVIS ou FACTURE), acompteVerseTtc, client, numero, date, objet, groupes (ou items), reprise, moyensPaiement, conditions et acompte. CSV : une ligne par article avec les colonnes groupe, designation, quantite, prix_unitaire, type_prix, tva ; l'export inclut aussi les lignes « meta » pour les coordonnées, la reprise et les conditions.</p>
+                            <div class="status" id="import-status" role="status" aria-live="polite"></div>
+                        </section>
+
+                        <section class="panel" aria-labelledby="details-title">
+                            <div class="panel-heading"><div><h2 id="details-title">Informations du devis</h2><p>Les montants et la feuille A4 se mettent à jour avec vos modifications.</p></div></div>
+                            <h3 class="section-title">Référence</h3>
+                            <div class="field-grid three">
+                                <div class="field"><label for="quote-number">Numéro de devis</label><input id="quote-number" data-path="number"></div>
+                                <div class="field"><label for="quote-date">Date</label><input id="quote-date" type="date" data-path="date"></div>
+                                <div class="field" id="validity-field"><label for="quote-validity">Validité (jours)</label><input id="quote-validity" type="number" min="1" data-path="validity"></div>
+                                <div class="field full"><label for="quote-subject">Objet du devis</label><input id="quote-subject" data-path="subject"></div>
+                                <div class="field"><label for="quote-dimension">Dimension / véhicule</label><input id="quote-dimension" data-path="dimension"></div>
+                                <div class="field" id="deposit-rate-field"><label for="deposit-rate">Acompte (%)</label><input id="deposit-rate" type="number" min="0" max="100" step="1" data-path="depositRate"></div>
+                                <div class="field" id="deposit-paid-field" hidden><label for="deposit-paid">Acompte déjà versé (€ TTC)</label><input id="deposit-paid" type="number" min="0" step="0.01" data-path="acompteVerseTtc"></div>
+                            </div>
+                            <div class="divider"></div>
+                            <h3 class="section-title">Client</h3>
+                            <div class="field-grid">
+                                <div class="field"><label for="client-name">Nom / société</label><input id="client-name" data-path="client.name"></div>
+                                <div class="field"><label for="client-contact">Contact / service</label><input id="client-contact" data-path="client.contact"></div>
+                                <div class="field"><label for="client-phone">Téléphone</label><input id="client-phone" data-path="client.phone" inputmode="tel"></div>
+                                <div class="field"><label for="client-email">Email</label><input id="client-email" type="email" data-path="client.email"></div>
+                                <div class="field"><label for="client-registration">Immatriculation</label><input id="client-registration" data-path="client.registration"></div>
+                                <div class="field"><label for="client-vehicle">Véhicule</label><input id="client-vehicle" data-path="client.vehicle"></div>
+                            </div>
+                        </section>
+
+                        <section class="panel" aria-labelledby="items-title">
+                            <div class="panel-heading"><div><h2 id="items-title">Prestations et options</h2><p>Chaque groupe d'articles est calculé comme une option indépendante.</p></div><button class="button small" type="button" id="add-group">＋ Ajouter une option</button></div>
+                            <div id="groups-editor"></div>
+                            <div class="divider"></div>
+                            <h3 class="section-title">Reprise et règlement</h3>
+                            <div class="field-grid">
+                                <div class="field"><label for="tradein-title">Libellé de la reprise facultative</label><input id="tradein-title" data-path="tradeIn.title"></div>
+                                <div class="field"><label for="tradein-amount">Déduction HT par option (€)</label><input id="tradein-amount" type="number" step="0.01" data-path="tradeIn.amountHT"></div>
+                                <div class="field full"><label for="trade-in-details">Détail de la reprise</label><textarea id="trade-in-details" rows="2" data-path="tradeIn.description"></textarea></div>
+                                <div class="field full"><label for="payment-methods">Moyens de paiement</label><input id="payment-methods" data-path="paymentMethods"></div>
+                                <div class="field full" id="conditions-field"><label for="quote-conditions">Conditions (une par ligne)</label><textarea id="quote-conditions" rows="4" data-path="conditions"></textarea></div>
+                                <p class="hint field full" id="invoice-conditions-hint" hidden>Les conditions du devis ne sont pas reprises sur la facture : seules les conditions de règlement de facture sont affichées.</p>
+                            </div>
+                        </section>
+                        <div class="button-row"><button class="button primary" type="button" id="generate-bottom">Générer le devis officiel</button><button class="button whatsapp" type="button" id="share-whatsapp">Partager le récapitulatif</button></div>
+                    </div>
+
+                    <aside class="panel preview-panel" aria-labelledby="preview-title">
+                        <div class="panel-heading"><div><h2 id="preview-title">Aperçu du devis</h2><p>Prévisualisation des montants TTC.</p></div><div class="preview-actions"><button class="icon-button" type="button" id="copy-summary" aria-label="Copier le récapitulatif" title="Copier le récapitulatif">⧉</button><button class="button primary small" type="button" id="print-button">Imprimer / PDF</button></div></div>
+                        <div id="preview-placeholder" class="preview-placeholder"><div><strong>Le devis apparaîtra ici</strong>Importez un bloc ou modifiez les champs, puis générez le document officiel.</div></div>
+                        <div id="preview-content" class="preview-content" hidden></div>
+                    </aside>
+                </div>
+            </section>
+
+            <section id="view-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+                <div class="tool-grid">
+                    <article class="tool-tile"><h2>Devis exemple</h2><p>Chargez le devis flotte avec deux options de pneumatiques, reprise facultative et acompte de 30 %.</p><button class="button primary" type="button" id="tools-sample">Charger l'exemple</button></article>
+                    <article class="tool-tile"><h2>Document imprimable</h2><p>Générez une feuille A4, puis utilisez l'impression du navigateur pour enregistrer en PDF.</p><button class="button" type="button" id="tools-print">Ouvrir l'impression</button></article>
+                    <article class="tool-tile"><h2>Partager au client</h2><p>Préparez un message WhatsApp avec le numéro de devis et les totaux des options.</p><button class="button whatsapp" type="button" id="tools-whatsapp">Préparer le message</button></article>
+                    <article class="tool-tile"><h2>Verrouillage local</h2><p>Le code est vérifié dans cette page et la session est mémorisée dans cet onglet du navigateur.</p><button class="button" type="button" id="tools-lock">Verrouiller l'administration</button></article>
+                    <article class="tool-tile"><h2>Format CSV</h2><p>Exportez les lignes avec ces colonnes. Pour ajouter des métadonnées, utilisez des lignes de type meta.</p><ul class="quick-list"><li>type, champ, valeur</li><li>item, groupe, designation</li><li>quantite, prix_unitaire, type_prix, tva</li></ul></article>
+                    <article class="tool-tile"><h2>Protection</h2><p>Cette page statique ne remplace pas un compte sécurisé côté serveur. Le code est modifiable dans le script de cette page.</p><p class="lock-note">Ne stockez pas d'informations sensibles dans le navigateur partagé de l'atelier.</p></article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <section class="print-sheet" id="print-sheet" aria-label="Devis officiel imprimable"></section>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const ADMIN_PASSWORD = 'TSPneus2026!';
+            const SESSION_KEY = 'ts-pneus-admin-unlocked';
+            const sampleData = {
+                typeDocument: 'DEVIS', acompteVerseTtc: 0,
+                number: 'DEV-2026-0042', date: '2026-11-05', validity: 30,
+                subject: 'Remplacement de 12 pneumatiques - Équipement 4 Saisons (Loi Montagne)',
+                dimension: '165/65 R15', depositRate: 30,
+                client: { name: 'Société de Nettoyage', contact: 'Flotte Véhicules Légers', phone: '', email: '', registration: '', vehicle: '' },
+                groups: [
+                    { name: 'Option 1 : Gamme référence - KLEBER QUADRAXER (Groupe Michelin)', items: [
+                        { designation: 'Pneu Kleber 165/65 R15 4 Saisons', quantity: 12, unitPrice: 68, priceType: 'HT', vatRate: 20 },
+                        { designation: 'Forfait montage, valve, équilibrage', quantity: 12, unitPrice: 12.5, priceType: 'HT', vatRate: 20 }
+                    ] },
+                    { name: 'Option 2 : Gamme éco-performante - KUMHO SOLUS 4S', items: [
+                        { designation: 'Pneu Kumho 165/65 R15 4 Saisons', quantity: 12, unitPrice: 65, priceType: 'HT', vatRate: 20 },
+                        { designation: 'Forfait montage, valve, équilibrage', quantity: 12, unitPrice: 12.5, priceType: 'HT', vatRate: 20 }
+                    ] }
+                ],
+                tradeIn: { title: 'Rachat de confort du parc pneus été d’origine', amountHT: 60, description: 'Rachat pneus Linglong Green-Max EcoMaster (< 1000 km). Tarification tenant compte de la spécificité dimensionnelle 165/65 R15, monte asymétrique citadine à rotation commerciale restreinte. Quantité : 12 enveloppes. Valeur de reprise unitaire : - 5,00 € HT (- 6,00 € TTC).' },
+                paymentMethods: 'Virement bancaire / Carte bancaire / Chèque',
+                conditions: 'Acompte de 30 % exigible à la validation du devis pour déclenchement de la commande et réservation des pneumatiques auprès du grossiste.\nSolde (70 %) payable à réception de facture, dès restitution des véhicules.\nValidité de l’offre : 30 jours (sous réserve de disponibilité des stocks).'
+            };
+
+            const defaultData = () => ({
+                typeDocument: 'DEVIS', acompteVerseTtc: 0,
+                number: `DEV-${new Date().getFullYear()}-0001`, date: new Date().toISOString().slice(0, 10), validity: 30,
+                subject: '', dimension: '', depositRate: 30,
+                client: { name: '', contact: '', phone: '', email: '', registration: '', vehicle: '' },
+                groups: [{ name: 'Option 1', items: [{ designation: '', quantity: 1, unitPrice: 0, priceType: 'HT', vatRate: 20 }] }],
+                tradeIn: { title: '', amountHT: 0, description: '' },
+                paymentMethods: 'Virement bancaire / Carte bancaire / Chèque',
+                conditions: 'Validité de l’offre : 30 jours (sous réserve de disponibilité des stocks).'
+            });
+            let quote = defaultData();
+            let hasGenerated = false;
+            const $ = (selector, root = document) => root.querySelector(selector);
+            const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+            const getTradeInDetailsField = () => document.getElementById('trade-in-details')
+                || document.querySelector('[name="repriseDetail"]')
+                || document.querySelector('#reprise-detail');
+            const getTradeInDetails = () => {
+                const field = getTradeInDetailsField();
+                if (field) quote.tradeIn.description = field.value;
+                return String(quote.tradeIn.description || '');
+            };
+            const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+            const numberValue = value => Number.parseFloat(String(value ?? '').replace(',', '.')) || 0;
+            const money = value => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number.isFinite(value) ? value : 0);
+            const dateFR = value => {
+                if (!value) return '';
+                const date = new Date(`${value}T00:00:00`);
+                return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('fr-FR').format(date);
+            };
+
+            const lockScreen = $('#lock-screen');
+            const app = $('#admin-app');
+            const unlock = () => { lockScreen.hidden = true; app.hidden = false; };
+            const lock = () => { sessionStorage.removeItem(SESSION_KEY); app.hidden = true; lockScreen.hidden = false; $('#admin-code').value = ''; $('#admin-code').focus(); };
+            if (sessionStorage.getItem(SESSION_KEY) === '1') unlock();
+            $('#unlock-form').addEventListener('submit', event => {
+                event.preventDefault();
+                if ($('#admin-code').value === ADMIN_PASSWORD) {
+                    sessionStorage.setItem(SESSION_KEY, '1');
+                    $('#lock-error').textContent = '';
+                    unlock();
+                } else {
+                    $('#lock-error').textContent = 'Code incorrect. Réessayez.';
+                    $('#admin-code').select();
+                }
+            });
+            $('#lock-button').addEventListener('click', lock);
+            $('#tools-lock').addEventListener('click', lock);
+
+            const setPath = (object, path, value) => {
+                const parts = path.split('.');
+                const key = parts.pop();
+                const parent = parts.reduce((node, part) => node[part], object);
+                parent[key] = value;
+            };
+            const getPath = (object, path) => path.split('.').reduce((node, part) => node?.[part], object);
+            const formFields = $$('[data-path]');
+
+            function syncMode() {
+                const invoice = quote.typeDocument === 'FACTURE';
+                $('#validity-field').hidden = invoice;
+                $('#deposit-rate-field').hidden = invoice;
+                $('#deposit-paid-field').hidden = !invoice;
+                $('#invoice-conditions-hint').hidden = !invoice;
+                $('#conditions-field').hidden = invoice;
+                $('#new-quote').textContent = invoice ? 'Nouvelle facture' : 'Nouveau devis';
+                $('#preview-title').textContent = invoice ? 'Aperçu de la facture' : 'Aperçu du devis';
+                $('#details-title').textContent = invoice ? 'Informations de la facture' : 'Informations du devis';
+                $('.page-heading h1').textContent = invoice ? 'Générateur de factures' : 'Générateur de devis';
+                $('.page-heading p').textContent = invoice ? 'Préparez, vérifiez et imprimez une facture personnalisée.' : 'Préparez, vérifiez et imprimez un devis personnalisé.';
+                $('#tab-quote').textContent = invoice ? 'Facture' : 'Devis';
+                $('label[for="quote-number"]').textContent = invoice ? 'Numéro de facture' : 'Numéro de devis';
+                $('label[for="quote-subject"]').textContent = invoice ? 'Objet de la facture' : 'Objet du devis';
+                $('#generate-top').textContent = invoice ? 'Générer la facture officielle' : 'Générer le devis officiel';
+                $('#generate-bottom').textContent = invoice ? 'Générer la facture officielle' : 'Générer le devis officiel';
+                $('#preview-placeholder strong').textContent = invoice ? 'La facture apparaîtra ici' : 'Le devis apparaîtra ici';
+                $('#print-sheet').setAttribute('aria-label', invoice ? 'Facture officielle imprimable' : 'Devis officiel imprimable');
+            }
+
+            function syncForm() {
+                formFields.forEach(field => {
+                    const value = getPath(quote, field.dataset.path);
+                    field.value = Array.isArray(value) ? value.join('\n') : value ?? '';
+                });
+                syncMode();
+                renderGroups();
+                renderPreview();
+            }
+
+            function syncField(field) {
+                let value = field.value;
+                if (field.type === 'number') value = numberValue(value);
+                if (field.dataset.path === 'conditions') value = field.value;
+                setPath(quote, field.dataset.path, value);
+                if (field.dataset.path === 'typeDocument') {
+                    const [from, to] = value === 'FACTURE' ? ['DEV-', 'FAC-'] : ['FAC-', 'DEV-'];
+                    if (quote.number.startsWith(from)) {
+                        quote.number = `${to}${quote.number.slice(from.length)}`;
+                        $('#quote-number').value = quote.number;
+                    }
+                    syncMode();
+                }
+                updatePreviewIfGenerated();
+            }
+
+            formFields.forEach(field => field.addEventListener('input', () => syncField(field)));
+
+            function renderGroups() {
+                $('#groups-editor').innerHTML = quote.groups.map((group, groupIndex) => `
+                    <div class="group-editor" data-group="${groupIndex}">
+                        <div class="group-title-row"><div class="field"><label>Nom de l'option / section</label><input data-group-name="${groupIndex}" value="${escapeHTML(group.name)}"></div><button class="button small ghost" type="button" data-remove-group="${groupIndex}" aria-label="Supprimer cette option">Supprimer l'option</button></div>
+                        ${group.items.map((item, itemIndex) => `
+                            <div class="item-row" data-item="${itemIndex}">
+                                <div class="field"><label>Désignation</label><input data-item-field="designation" value="${escapeHTML(item.designation)}" placeholder="Désignation"></div>
+                                <div class="field"><label>Quantité</label><input type="number" min="0" step="1" data-item-field="quantity" value="${escapeHTML(item.quantity)}"></div>
+                                <div class="field"><label>Prix unitaire</label><input type="number" step="0.01" data-item-field="unitPrice" value="${escapeHTML(item.unitPrice)}"></div>
+                                <div class="field"><label>Prix saisi</label><select data-item-field="priceType"><option value="HT" ${item.priceType === 'HT' ? 'selected' : ''}>HT</option><option value="TTC" ${item.priceType === 'TTC' ? 'selected' : ''}>TTC</option></select></div>
+                                <div class="field"><label>TVA %</label><input type="number" min="0" step="0.1" data-item-field="vatRate" value="${escapeHTML(item.vatRate)}"></div>
+                                <button class="icon-button" type="button" data-remove-item="${itemIndex}" aria-label="Supprimer cette ligne" title="Supprimer cette ligne">×</button>
+                            </div>`).join('')}
+                        <button class="button small inline-add" type="button" data-add-item="${groupIndex}">＋ Ajouter une ligne</button>
+                    </div>`).join('');
+
+                $('#groups-editor').oninput = event => {
+                    const groupName = event.target.dataset.groupName;
+                    if (groupName !== undefined) {
+                        quote.groups[Number(groupName)].name = event.target.value;
+                        updatePreviewIfGenerated();
+                        return;
+                    }
+                    const fieldName = event.target.dataset.itemField;
+                    if (fieldName) {
+                        const groupIndex = Number(event.target.closest('[data-group]').dataset.group);
+                        const itemIndex = Number(event.target.closest('[data-item]').dataset.item);
+                        const value = ['quantity', 'unitPrice', 'vatRate'].includes(fieldName) ? numberValue(event.target.value) : event.target.value;
+                        quote.groups[groupIndex].items[itemIndex][fieldName] = value;
+                        updatePreviewIfGenerated();
+                    }
+                };
+                $('#groups-editor').onclick = event => {
+                    const addGroup = event.target.closest('[data-add-item]');
+                    const removeItem = event.target.closest('[data-remove-item]');
+                    const removeGroup = event.target.closest('[data-remove-group]');
+                    if (addGroup) quote.groups[Number(addGroup.dataset.addItem)].items.push({ designation: '', quantity: 1, unitPrice: 0, priceType: 'HT', vatRate: 20 });
+                    if (removeItem) {
+                        const groupIndex = Number(removeItem.closest('[data-group]').dataset.group);
+                        quote.groups[groupIndex].items.splice(Number(removeItem.dataset.removeItem), 1);
+                    }
+                    if (removeGroup && quote.groups.length > 1) quote.groups.splice(Number(removeGroup.dataset.removeGroup), 1);
+                    if (addGroup || removeItem || removeGroup) { renderGroups(); updatePreviewIfGenerated(); }
+                };
+            }
+
+            function getTotals(group) {
+                let subtotalHT = 0;
+                let vat = 0;
+                group.items.forEach(item => {
+                    const quantity = numberValue(item.quantity);
+                    const unitPrice = numberValue(item.unitPrice);
+                    const rate = numberValue(item.vatRate) / 100;
+                    const lineHT = item.priceType === 'TTC' ? unitPrice * quantity / (1 + rate) : unitPrice * quantity;
+                    subtotalHT += lineHT;
+                    vat += lineHT * rate;
+                });
+                const tradeIn = Math.max(0, numberValue(quote.tradeIn.amountHT));
+                const netHT = subtotalHT - tradeIn;
+                const netVAT = vat - tradeIn * 0.2;
+                const totalTTC = subtotalHT + vat;
+                const netTTC = netHT + netVAT;
+                const deposit = netTTC * Math.min(100, Math.max(0, numberValue(quote.depositRate))) / 100;
+                return { subtotalHT, vat, tradeIn, netHT, netVAT, totalTTC, netTTC, deposit, balance: netTTC - deposit };
+            }
+
+            function updatePreviewIfGenerated() {
+                if (hasGenerated) renderPreview();
+            }
+
+            function documentTerms() {
+                if (quote.typeDocument !== 'FACTURE') return String(quote.conditions || '').split(/\r?\n/).filter(Boolean);
+                return ['Conditions de règlement : Payable à réception par virement bancaire ou carte bancaire.'];
+            }
+
+            const invoiceLegal = "En cas de retard de paiement, application de pénalités au taux légal en vigueur et d'une indemnité forfaitaire de 40 € pour frais de recouvrement (art. L.441-10 du Code de commerce).";
+
+            function renderPreview() {
+                const host = $('#preview-content');
+                if (!hasGenerated) return;
+                $('#preview-placeholder').hidden = true;
+                host.hidden = false;
+                const tradeInDetails = getTradeInDetails();
+                quote.paymentMethods = document.getElementById('payment-methods')?.value ?? quote.paymentMethods ?? '';
+                quote.conditions = document.getElementById('quote-conditions')?.value ?? quote.conditions ?? '';
+                const client = quote.client;
+                const totals = quote.groups.map(group => getTotals(group));
+                const conditions = documentTerms();
+                const invoice = quote.typeDocument === 'FACTURE';
+                const hasTradeInDetails = tradeInDetails.trim().length > 0;
+                const showTradeIn = numberValue(quote.tradeIn.amountHT) > 0 || hasTradeInDetails;
+                host.innerHTML = `
+                    <div class="preview-topline"><div><h3>TS PNEUS</h3><p>BÉLAÏD Samir · Audincourt</p></div><div class="preview-number"><strong>${escapeHTML(quote.number)}</strong>${escapeHTML(dateFR(quote.date))}</div></div>
+                    <div class="preview-parties"><div><span>Client</span><b>${escapeHTML(client.name || 'À renseigner')}</b><br>${escapeHTML(client.contact)}<br>${escapeHTML([client.registration, client.vehicle, quote.dimension].filter(Boolean).join(' · '))}</div><div><span>Coordonnées</span>${escapeHTML(client.phone)}<br>${escapeHTML(client.email)}<br>${escapeHTML(client.registration ? `Immatriculation : ${client.registration}` : '')}</div></div>
+                    <p style="font-size:12px">${escapeHTML(quote.subject)}</p>
+                    ${quote.groups.map((group, groupIndex) => `<div class="preview-group"><h4>${escapeHTML(group.name)}</h4>${group.items.map(item => {
+                        const rate = numberValue(item.vatRate) / 100;
+                        const unitHT = item.priceType === 'TTC' ? numberValue(item.unitPrice) / (1 + rate) : numberValue(item.unitPrice);
+                        return `<div class="preview-line"><span>${escapeHTML(item.designation || 'Nouvelle prestation')} × ${numberValue(item.quantity)}</span><b>${money(unitHT * numberValue(item.quantity))} HT</b></div>`;
+                    }).join('')}${invoice ? `<div class="preview-total"><span>Total Net TTC</span><strong>${money(totals[groupIndex].netTTC)}</strong></div>${quote.acompteVerseTtc > 0 ? `<div class="preview-total"><span>Acompte déjà versé :</span><strong>− ${money(quote.acompteVerseTtc)} TTC</strong></div><div class="preview-total"><span>Net à payer TTC :</span><strong>${money(totals[groupIndex].netTTC - quote.acompteVerseTtc)} TTC</strong></div>` : ''}` : `<div class="preview-total"><span>Total option TTC sans reprise</span><strong>${money(totals[groupIndex].totalTTC)}</strong></div>${totals[groupIndex].tradeIn ? `<div class="preview-total"><span>Total net avec reprise</span><strong>${money(totals[groupIndex].netTTC)}</strong></div>` : ''}<div class="preview-total"><span>Acompte ${numberValue(quote.depositRate)} %</span><strong>${money(totals[groupIndex].deposit)}</strong></div>`}</div>`).join('')}
+                   ${showTradeIn ? `${numberValue(quote.tradeIn.amountHT) > 0 ? `<div class="preview-grand">Reprise facultative : - ${money(quote.tradeIn.amountHT)} HT par option</div>` : '<div class="preview-grand">Détail de la reprise facultative</div>'}${hasTradeInDetails ? `<div class="reprise-detail-text">${escapeHTML(tradeInDetails)}</div>` : ''}` : ''}
+                    <section class="preview-terms"><h4>Conditions de règlement et d'exécution</h4>${conditions.map(term => `<p>${escapeHTML(term)}</p>`).join('')}${quote.paymentMethods ? `<p><strong>Moyens de paiement :</strong> ${escapeHTML(quote.paymentMethods)}</p>` : ''}${invoice ? `<p>${escapeHTML(invoiceLegal)}</p>` : ''}</section>`;
+                renderPrintDocument();
+            }
+
+            function renderPrintDocument() {
+                const tradeInDetails = getTradeInDetails();
+                const client = quote.client;
+                const terms = documentTerms();
+                const invoice = quote.typeDocument === 'FACTURE';
+                const totals = quote.groups.map(group => getTotals(group));
+                const tradeIn = numberValue(quote.tradeIn.amountHT) > 0;
+                const hasTradeInDetails = tradeInDetails.trim().length > 0;
+                const showTradeIn = tradeIn || hasTradeInDetails;
+                const groupsHTML = quote.groups.map((group, groupIndex) => {
+                    const total = totals[groupIndex];
+                    const rows = group.items.map(item => {
+                        const rate = numberValue(item.vatRate) / 100;
+                        const unitHT = item.priceType === 'TTC' ? numberValue(item.unitPrice) / (1 + rate) : numberValue(item.unitPrice);
+                        const lineHT = unitHT * numberValue(item.quantity);
+                        return `<tr><td>${escapeHTML(item.designation)}</td><td class="numeric">${numberValue(item.quantity)}</td><td class="numeric">${money(unitHT)}</td><td class="numeric">${money(lineHT)}</td></tr>`;
+                    }).join('');
+                    const recap = `<div><span>Sous-total ${escapeHTML(group.name)} HT</span><strong>${money(total.subtotalHT)}</strong></div><div><span>TVA</span><strong>${money(total.vat)}</strong></div>${invoice ? `${tradeIn ? `<div><span>Déduction reprise HT</span><strong>− ${money(total.tradeIn)}</strong></div><div><span>Déduction reprise TTC</span><strong>− ${money(total.tradeIn * 1.2)}</strong></div>` : ''}<div class="total"><span>Total Net TTC</span><strong>${money(total.netTTC)}</strong></div>${quote.acompteVerseTtc > 0 ? `<div><span>Acompte déjà versé :</span><strong>− ${money(quote.acompteVerseTtc)} TTC</strong></div><div class="total"><span>Net à payer TTC :</span><strong>${money(total.netTTC - quote.acompteVerseTtc)} TTC</strong></div>` : ''}` : `<div class="total"><span>Total option TTC${tradeIn ? ' (sans reprise)' : ''}</span><strong>${money(total.totalTTC)}</strong></div>${tradeIn ? `<div><span>Déduction reprise HT</span><strong>− ${money(total.tradeIn)}</strong></div><div><span>Déduction reprise TTC</span><strong>− ${money(total.tradeIn * 1.2)}</strong></div><div class="total"><span>Total net option TTC</span><strong>${money(total.netTTC)}</strong></div>` : ''}<div class="print-deposit"><span>Acompte ${numberValue(quote.depositRate)} % : ${money(total.deposit)} TTC</span><br><span>Solde à réception : ${money(total.balance)} TTC</span></div>`}`;
+                    return `<section class="print-option"><h2>${escapeHTML(group.name)}</h2><table><thead><tr><th>Désignation</th><th class="numeric">Qté</th><th class="numeric">P.U. HT</th><th class="numeric">Total HT</th></tr></thead><tbody>${rows || '<tr><td colspan="4">Aucune prestation saisie</td></tr>'}</tbody></table><div class="print-totals">${recap}</div></section>`;
+                }).join('');
+                const tradeInHTML = showTradeIn ? `<section class="print-tradein"><h2 class="print-section-title">Option facultative : ${escapeHTML(quote.tradeIn.title || 'Reprise')}</h2>${tradeIn ? `<p><strong>Déduction : − ${money(quote.tradeIn.amountHT)} HT (− ${money(quote.tradeIn.amountHT * 1.2)} TTC) par option.</strong></p>` : ''}${hasTradeInDetails ? `<p class="print-tradein-details reprise-detail-text">${escapeHTML(tradeInDetails)}</p>` : ''}</section>` : '';
+                const checks = quote.groups.map((group, index) => tradeIn
+                    ? `<div class="print-check">□ ${escapeHTML(group.name)} (sans reprise)<br>Total : ${money(totals[index].totalTTC)} TTC</div><div class="print-check">□ ${escapeHTML(group.name)} (avec reprise)<br>Total : ${money(totals[index].netTTC)} TTC</div>`
+                    : `<div class="print-check">□ ${escapeHTML(group.name)}<br>Total : ${money(totals[index].totalTTC)} TTC</div>`).join('');
+                $('#print-sheet').innerHTML = `
+                    <header class="print-header"><div class="print-brand"><img class="print-logo" src="images/LogoTSpneus.png" alt="Logo TS PNEUS"><div><h1><span>TS</span> PNEUS</h1><p><strong>BÉLAÏD Samir</strong></p><p>6 rue des Champs-Montants</p><p>25400 Audincourt</p><p>Tél : 06 64 86 99 51</p><p>Email : contact@ts-pneus.fr</p></div></div><div class="print-meta"><strong>${invoice ? 'FACTURE' : 'DEVIS'}</strong><p>N° : ${escapeHTML(quote.number)}</p><p>Date : ${escapeHTML(dateFR(quote.date))}</p>${invoice ? '' : `<p>Valable ${numberValue(quote.validity)} jours</p>`}</div></header>
+                    <section class="print-parties"><div><h2>Client</h2><p><strong>${escapeHTML(client.name || '')}</strong></p><p>${escapeHTML(client.contact)}</p>${client.phone ? `<p>Tél : ${escapeHTML(client.phone)}</p>` : ''}${client.email ? `<p>Email : ${escapeHTML(client.email)}</p>` : ''}${client.registration ? `<p>Immatriculation : ${escapeHTML(client.registration)}</p>` : ''}${client.vehicle ? `<p>Véhicule : ${escapeHTML(client.vehicle)}</p>` : ''}</div></section>
+                    ${quote.subject || quote.dimension ? `<section class="print-subject"><p><strong>Objet :</strong> ${escapeHTML(quote.subject)}</p>${quote.dimension ? `<p><strong>Dimension / véhicule :</strong> ${escapeHTML(quote.dimension)}</p>` : ''}</section>` : ''}
+                    ${groupsHTML}${tradeInHTML}
+                    <section class="print-terms"><h2>Conditions de règlement et d'exécution</h2><ul>${terms.map(term => `<li>${escapeHTML(term)}</li>`).join('')}<li>Moyens de paiement : ${escapeHTML(quote.paymentMethods)}</li></ul></section>
+                    ${invoice ? `<p class="print-legal">${escapeHTML(invoiceLegal)}</p>` : `<section class="print-acceptance"><h2>Cadre de validation (réservé au client)</h2><p>Option retenue :</p><div class="print-checks">${checks}</div><p>Date : ..............................................................</p><p>Mention manuscrite obligatoire : « Bon pour accord et commande ferme »</p><div class="print-signature"><div>Signature du client</div><div>Cachet de l'entreprise</div></div></section>`}
+                    <footer class="print-footer">TS PNEUS · BÉLAÏD Samir · 6 rue des Champs-Montants, 25400 Audincourt · 06 64 86 99 51 · contact@ts-pneus.fr</footer>`;
+            }
+
+            function generate() {
+                hasGenerated = true;
+                renderPreview();
+                $('#preview-content').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            $('#generate-top').addEventListener('click', generate);
+            $('#generate-bottom').addEventListener('click', generate);
+            $('#print-button').addEventListener('click', () => { if (!hasGenerated) generate(); window.print(); });
+            $('#tools-print').addEventListener('click', () => { if (!hasGenerated) generate(); window.print(); });
+
+            function escapeCSV(text) {
+                const value = String(text ?? '');
+                return /[",;\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+            }
+            function exportCSV() {
+                const headers = ['type', 'champ', 'valeur', 'groupe', 'designation', 'quantite', 'prix_unitaire', 'type_prix', 'tva'];
+                const rows = [headers];
+                const metadata = [
+                    ['type_document', quote.typeDocument], ['acompte_verse_ttc', quote.acompteVerseTtc],
+                    ['numero', quote.number], ['date', quote.date], ['validite', quote.validity],
+                    ['objet', quote.subject], ['dimension', quote.dimension], ['acompte', quote.depositRate],
+                    ['client.nom', quote.client.name], ['client.contact', quote.client.contact],
+                    ['client.telephone', quote.client.phone], ['client.email', quote.client.email],
+                    ['client.immatriculation', quote.client.registration], ['client.vehicule', quote.client.vehicle],
+                    ['reprise_titre', quote.tradeIn.title], ['reprise_ht', quote.tradeIn.amountHT],
+                    ['reprise_description', quote.tradeIn.description], ['moyens_paiement', quote.paymentMethods],
+                    ['conditions', quote.conditions]
+                ];
+                metadata.forEach(([key, value]) => rows.push(['meta', key, value]));
+                quote.groups.forEach(group => group.items.forEach(item => rows.push([
+                    'item', '', '', group.name, item.designation, item.quantity, item.unitPrice, item.priceType, item.vatRate
+                ])));
+                return rows.map(row => row.map(escapeCSV).join(',')).join('\r\n');
+            }
+            function downloadExport(contents, type, extension) {
+                const blob = new Blob([contents], { type });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${String(quote.number || 'devis').replace(/[^a-z0-9_-]/gi, '_')}.${extension}`;
+                link.click();
+                URL.revokeObjectURL(url);
+            }
+            $('#export-json').addEventListener('click', () => {
+                const repriseDetail = getTradeInDetails();
+                downloadExport(JSON.stringify({ ...quote, repriseDetail }, null, 2), 'application/json;charset=utf-8', 'json');
+            });
+            $('#export-csv').addEventListener('click', () => {
+                downloadExport(`\uFEFF${exportCSV()}`, 'text/csv;charset=utf-8', 'csv');
+            });
+            function parseCSV(text) {
+                const delimiter = (text.split(/\r?\n/, 1)[0].match(/;/g) || []).length > (text.split(/\r?\n/, 1)[0].match(/,/g) || []).length ? ';' : ',';
+                const rows = [];
+                let row = [], cell = '', quoted = false;
+                for (let index = 0; index < text.length; index += 1) {
+                    const char = text[index];
+                    if (char === '"' && quoted && text[index + 1] === '"') { cell += '"'; index += 1; }
+                    else if (char === '"') quoted = !quoted;
+                    else if (char === delimiter && !quoted) { row.push(cell.trim()); cell = ''; }
+                    else if ((char === '\n' || char === '\r') && !quoted) {
+                        if (char === '\r' && text[index + 1] === '\n') index += 1;
+                        row.push(cell.trim());
+                        if (row.some(Boolean)) rows.push(row);
+                        row = []; cell = '';
+                    } else cell += char;
+                }
+                row.push(cell.trim());
+                if (row.some(Boolean)) rows.push(row);
+                if (rows.length < 2) throw new Error('Le CSV doit contenir une ligne d’en-tête et au moins une donnée.');
+                const headers = rows.shift().map(header => header.toLowerCase().replace(/\s+/g, '_'));
+                return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])));
+            }
+            const first = (object, ...keys) => {
+                for (const key of keys) if (object[key] !== undefined && object[key] !== '') return object[key];
+                return undefined;
+            };
+            function normalizeJSON(data) {
+                const normalized = defaultData();
+                const source = data.devis && typeof data.devis === 'object' ? { ...data, ...data.devis } : data;
+                if (source.typeDocument !== undefined && !['DEVIS', 'FACTURE'].includes(source.typeDocument)) throw new Error('Le type de document doit être DEVIS ou FACTURE.');
+                normalized.typeDocument = source.typeDocument ?? normalized.typeDocument;
+                if (source.acompteVerseTtc !== undefined && (typeof source.acompteVerseTtc !== 'number' || !Number.isFinite(source.acompteVerseTtc) || source.acompteVerseTtc < 0)) throw new Error('L’acompte déjà versé doit être un nombre positif ou nul.');
+                normalized.acompteVerseTtc = source.acompteVerseTtc ?? 0;
+                normalized.number = first(source, 'number', 'numero', 'numéro', 'quoteNumber') ?? normalized.number;
+                normalized.date = first(source, 'date', 'quoteDate') ?? normalized.date;
+                normalized.validity = numberValue(first(source, 'validity', 'validite', 'validité')) || normalized.validity;
+                normalized.subject = first(source, 'subject', 'objet') ?? '';
+                normalized.dimension = first(source, 'dimension', 'vehicle', 'vehicule', 'véhicule') ?? '';
+                normalized.depositRate = numberValue(first(source, 'depositRate', 'acompte', 'tauxAcompte') ?? 30);
+                const client = source.client || {};
+                Object.assign(normalized.client, {
+                    name: first(client, 'name', 'nom', 'company', 'societe', 'société') ?? first(source, 'clientName', 'nomClient') ?? '',
+                    contact: first(client, 'contact', 'service', 'details') ?? '',
+                    phone: first(client, 'phone', 'telephone', 'téléphone') ?? first(source, 'telephone', 'téléphone') ?? '',
+                    email: first(client, 'email') ?? '',
+                    registration: first(client, 'registration', 'immatriculation', 'plate') ?? '',
+                    vehicle: first(client, 'vehicle', 'vehicule', 'véhicule') ?? ''
+                });
+                const rawGroups = source.groups || source.groupes || source.options;
+                if (Array.isArray(rawGroups) && rawGroups.length) {
+                    normalized.groups = rawGroups.map((group, index) => ({
+                        name: first(group, 'name', 'nom', 'groupe', 'label') ?? `Option ${index + 1}`,
+                        items: (group.items || group.articles || group.prestations || []).map(normalizeItem)
+                    }));
+                } else {
+                    const rawItems = source.items || source.articles || source.prestations || [];
+                    const grouped = new Map();
+                    rawItems.forEach(rawItem => {
+                        const item = normalizeItem(rawItem);
+                        const groupName = first(rawItem, 'group', 'groupe', 'option', 'section') || 'Prestations';
+                        if (!grouped.has(groupName)) grouped.set(groupName, []);
+                        grouped.get(groupName).push(item);
+                    });
+                    if (grouped.size) normalized.groups = [...grouped].map(([name, items]) => ({ name, items }));
+                }
+                const tradeIn = source.tradeIn || source.reprise || {};
+                const tradeInTitle = first(tradeIn, 'title', 'titre', 'name', 'nom', 'repriseLibelle', 'repriseLabel', 'tradeInLabel')
+                    ?? first(source, 'repriseLibelle', 'repriseLabel', 'tradeInLabel');
+                const tradeInAmount = first(tradeIn, 'amountHT', 'montantHT', 'amount', 'montant', 'repriseHt', 'repriseMontant', 'tradeInAmount')
+                    ?? first(source, 'repriseHt', 'repriseMontant', 'tradeInAmount', 'tradeInHT', 'repriseHT');
+                normalized.tradeIn = {
+                    title: tradeInTitle ?? '',
+                    amountHT: numberValue(tradeInAmount),
+                    description: first(tradeIn, 'description', 'details', 'détail', 'repriseDetail', 'repriseDetails', 'detailsReprise')
+                        ?? first(source, 'repriseDetail', 'repriseDetails', 'detailsReprise')
+                        ?? ''
+                };
+                normalized.paymentMethods = first(source, 'paymentMethods', 'moyensPaiement') ?? normalized.paymentMethods;
+                const conditions = first(source, 'conditions', 'terms');
+                normalized.conditions = Array.isArray(conditions) ? conditions.join('\n') : conditions ?? normalized.conditions;
+                normalized.groups = normalized.groups.filter(group => group.items.length);
+                if (!normalized.groups.length) normalized.groups = defaultData().groups;
+                return normalized;
+            }
+            function normalizeItem(item) {
+                return {
+                    designation: first(item, 'designation', 'désignation', 'name', 'libelle', 'libellé') ?? '',
+                    quantity: numberValue(first(item, 'quantity', 'quantite', 'quantité', 'qty')) || 1,
+                    unitPrice: numberValue(first(item, 'unitPrice', 'prixUnitaire', 'prix_unitaire', 'pu', 'price')),
+                    priceType: String(first(item, 'priceType', 'typePrix', 'type_prix', 'base') ?? 'HT').toUpperCase().includes('TTC') ? 'TTC' : 'HT',
+                    vatRate: numberValue(first(item, 'vatRate', 'tva', 'vat')) || 20
+                };
+            }
+            function normalizeCSV(text) {
+                const rows = parseCSV(text);
+                const normalized = defaultData();
+                const groups = new Map();
+                const aliases = {
+                    numero: 'number', 'numéro': 'number', date: 'date', objet: 'subject', dimension: 'dimension',
+                    'client.nom': 'client.name', client: 'client.name', telephone: 'client.phone', 'client.telephone': 'client.phone',
+                    'client.contact': 'client.contact', email: 'client.email', 'client.email': 'client.email', immatriculation: 'client.registration',
+                    'client.immatriculation': 'client.registration', vehicule: 'client.vehicle', 'client.vehicule': 'client.vehicle',
+                    reprise_ht: 'tradeIn.amountHT', reprise_titre: 'tradeIn.title', reprise_description: 'tradeIn.description',
+                    reprise_details: 'tradeIn.description', reprisedetail: 'tradeIn.description',
+                    reprisedetails: 'tradeIn.description', detailsreprise: 'tradeIn.description',
+                    acompte: 'depositRate', moyens_paiement: 'paymentMethods',
+                    type_document: 'typeDocument', acompte_verse_ttc: 'acompteVerseTtc',
+                    conditions: 'conditions', validite: 'validity'
+                };
+                rows.forEach(row => {
+                    const type = String(row.type || '').toLowerCase();
+                    if (type === 'meta' || row.champ) {
+                        const key = aliases[String(row.champ || '').toLowerCase()];
+                        if (key) {
+                            let value = row.valeur || '';
+                            if (key === 'typeDocument' && !['DEVIS', 'FACTURE'].includes(value)) throw new Error('Le type de document doit être DEVIS ou FACTURE.');
+                            if (key === 'acompteVerseTtc' && (!value.trim() || !Number.isFinite(Number(value.replace(',', '.'))) || Number(value.replace(',', '.')) < 0)) throw new Error('L’acompte déjà versé doit être un nombre positif ou nul.');
+                            if (key === 'tradeIn.amountHT' || key === 'depositRate' || key === 'validity' || key === 'acompteVerseTtc') value = numberValue(value);
+                            setPath(normalized, key, value);
+                        }
+                    }
+                    const designation = first(row, 'designation', 'désignation', 'article', 'libelle', 'libellé');
+                    if (!designation) return;
+                    const name = first(row, 'groupe', 'group', 'option') || 'Prestations';
+                    if (!groups.has(name)) groups.set(name, []);
+                    groups.get(name).push(normalizeItem(row));
+                });
+                if (groups.size) normalized.groups = [...groups].map(([name, items]) => ({ name, items }));
+                return normalized;
+            }
+            function importData() {
+                const source = $('#import-data').value.trim();
+                const status = $('#import-status');
+                status.classList.remove('error');
+                if (!source) { status.textContent = 'Collez d’abord un bloc JSON ou CSV.'; status.classList.add('error'); return; }
+                try {
+                    quote = source.startsWith('{') || source.startsWith('[') ? normalizeJSON(JSON.parse(source)) : normalizeCSV(source);
+                    hasGenerated = false;
+                    $('#preview-content').hidden = true;
+                    $('#preview-placeholder').hidden = false;
+                    syncForm();
+                    status.textContent = `Import réussi : ${quote.groups.reduce((sum, group) => sum + group.items.length, 0)} ligne(s) dans ${quote.groups.length} option(s).`;
+                    generate();
+                } catch (error) {
+                    status.textContent = `Import impossible : ${error.message}`;
+                    status.classList.add('error');
+                }
+            }
+            $('#import-button').addEventListener('click', importData);
+            $('#clear-import').addEventListener('click', () => { $('#import-data').value = ''; $('#import-status').textContent = ''; });
+            function loadSample() {
+                quote = structuredClone(sampleData);
+                $('#import-data').value = JSON.stringify(sampleData, null, 2);
+                $('#import-status').textContent = 'Exemple chargé. Modifiez les champs puis imprimez le devis.';
+                $('#import-status').classList.remove('error');
+                hasGenerated = false;
+                syncForm();
+                generate();
+                activateTab('quote');
+            }
+            $('#sample-button').addEventListener('click', loadSample);
+            $('#tools-sample').addEventListener('click', loadSample);
+            $('#new-quote').addEventListener('click', () => {
+                const invoice = quote.typeDocument === 'FACTURE';
+                quote = defaultData();
+                if (invoice) { quote.typeDocument = 'FACTURE'; quote.number = quote.number.replace(/^DEV-/, 'FAC-'); }
+                hasGenerated = false; $('#import-data').value = ''; $('#import-status').textContent = '';
+                $('#preview-content').hidden = true; $('#preview-placeholder').hidden = false; syncForm(); activateTab('quote');
+            });
+            $('#add-group').addEventListener('click', () => { quote.groups.push({ name: `Option ${quote.groups.length + 1}`, items: [{ designation: '', quantity: 1, unitPrice: 0, priceType: 'HT', vatRate: 20 }] }); renderGroups(); updatePreviewIfGenerated(); });
+
+            function activateTab(tab) {
+                const isQuote = tab === 'quote';
+                $('#tab-quote').setAttribute('aria-selected', String(isQuote));
+                $('#tab-tools').setAttribute('aria-selected', String(!isQuote));
+                $('#view-quote').hidden = !isQuote;
+                $('#view-tools').hidden = isQuote;
+            }
+            $('#tab-quote').addEventListener('click', () => activateTab('quote'));
+            $('#tab-tools').addEventListener('click', () => activateTab('tools'));
+
+            function summaryText() {
+                const lines = [`${quote.typeDocument === 'FACTURE' ? 'Facture' : 'Devis'} ${quote.number} - ${quote.client.name || 'Client'}`, quote.subject];
+                quote.groups.forEach(group => {
+                    const total = getTotals(group);
+                    lines.push(`${group.name} : ${money(total.totalTTC)} TTC${total.tradeIn ? ` (net avec reprise : ${money(total.netTTC)})` : ''}`);
+                });
+                lines.push('TS PNEUS · Audincourt · 06 64 86 99 51');
+                return lines.filter(Boolean).join('\n');
+            }
+            async function copySummary() {
+                try { await navigator.clipboard.writeText(summaryText()); $('#copy-summary').title = 'Récapitulatif copié'; }
+                catch { window.prompt('Copiez le récapitulatif :', summaryText()); }
+            }
+            $('#copy-summary').addEventListener('click', copySummary);
+            function shareWhatsApp() { window.open(`https://wa.me/?text=${encodeURIComponent(summaryText())}`, '_blank', 'noopener,noreferrer'); }
+            $('#share-whatsapp').addEventListener('click', shareWhatsApp);
+            $('#tools-whatsapp').addEventListener('click', shareWhatsApp);
+
+            syncForm();
+        })();
+    </script>
+</body>
+</html>

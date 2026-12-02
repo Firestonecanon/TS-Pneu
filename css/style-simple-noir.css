@@ -1,0 +1,299 @@
+/* DESIGN ULTRA-SIMPLE MAIS EFFICACE - FOND NOIR TOTAL */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* FOND NOIR COMPLET */
+body {
+    background: #000000 !important;
+    color: #ffffff !important;
+    font-family: Arial, sans-serif;
+}
+
+/* HEADER NOIR AVEC ORANGE */
+.header {
+    background: #000000 !important;
+    border-bottom: 3px solid #FF6600 !important;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    padding: 20px 0;
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* LOGO SIMPLE MAIS VISIBLE */
+.logo-wheel {
+    width: 60px;
+    height: 60px;
+    border: 4px solid #FF6600;
+    border-radius: 50%;
+    background: #FF6600;
+    animation: spin 3s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* TEXTE LOGO ORANGE BRILLANT */
+.logo-text {
+    font-size: 28px;
+    font-weight: bold;
+    color: #FF6600 !important;
+    text-shadow: 0 0 20px #FF6600, 0 0 40px #FF6600;
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 20px #FF6600, 0 0 30px #FF6600; }
+    to { text-shadow: 0 0 30px #FF6600, 0 0 50px #FF6600; }
+}
+
+/* NAVIGATION ORANGE */
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 30px;
+}
+
+.nav-menu li a {
+    color: #ffffff !important;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px 20px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.nav-menu li a:hover {
+    color: #FF6600 !important;
+    border: 2px solid #FF6600;
+    background: rgba(255, 102, 0, 0.1);
+    text-shadow: 0 0 10px #FF6600;
+}
+
+/* HERO SECTION NOIRE */
+.hero {
+    height: 100vh;
+    background: #000000 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* IMAGE LAMBORGHINI VISIBLE */
+.hero-background-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.6 !important;
+    filter: brightness(0.8) contrast(1.2);
+}
+
+.hero-content {
+    text-align: center;
+    z-index: 2;
+    color: #ffffff !important;
+}
+
+/* TITRE PRINCIPAL ÉNORME ET BRILLANT */
+.hero-title {
+    font-size: 80px !important;
+    font-weight: 900;
+    color: #ffffff !important;
+    text-shadow: 
+        0 0 20px #FF6600,
+        0 0 40px #FF6600,
+        0 0 60px #FF6600,
+        0 0 80px #FF6600;
+    animation: pulse 3s ease-in-out infinite;
+    margin-bottom: 30px;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.hero-subtitle {
+    font-size: 24px;
+    color: #cccccc !important;
+    margin-bottom: 40px;
+}
+
+/* BOUTON ORANGE ÉNORME */
+.cta-button {
+    background: #FF6600 !important;
+    color: #ffffff !important;
+    font-size: 24px;
+    font-weight: bold;
+    padding: 20px 50px;
+    border: none;
+    border-radius: 50px;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 0 30px #FF6600;
+    animation: buttonGlow 2s ease-in-out infinite alternate;
+    transition: transform 0.3s ease;
+}
+
+.cta-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 50px #FF6600;
+}
+
+@keyframes buttonGlow {
+    from { box-shadow: 0 0 30px #FF6600; }
+    to { box-shadow: 0 0 50px #FF6600, 0 0 70px #FF6600; }
+}
+
+/* SECTIONS NOIRES */
+.services {
+    background: #111111 !important;
+    padding: 100px 0;
+    color: #ffffff !important;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.section-title {
+    font-size: 48px;
+    color: #FF6600 !important;
+    text-align: center;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px #FF6600;
+}
+
+.section-subtitle {
+    font-size: 20px;
+    color: #cccccc !important;
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.service-card {
+    background: #222222 !important;
+    border: 2px solid #FF6600;
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.service-card:hover {
+    background: rgba(255, 102, 0, 0.1) !important;
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(255, 102, 0, 0.3);
+}
+
+.service-icon {
+    font-size: 60px;
+    color: #FF6600 !important;
+    margin-bottom: 20px;
+}
+
+.service-title {
+    font-size: 24px;
+    color: #ffffff !important;
+    margin-bottom: 15px;
+}
+
+.service-description {
+    color: #cccccc !important;
+    font-size: 16px;
+}
+
+/* FOOTER NOIR */
+.footer {
+    background: #000000 !important;
+    color: #ffffff !important;
+    padding: 80px 0 40px;
+    border-top: 3px solid #FF6600;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.footer-brand h3 {
+    color: #FF6600 !important;
+    font-size: 28px;
+    margin-bottom: 20px;
+    text-shadow: 0 0 15px #FF6600;
+}
+
+.footer-section h4 {
+    color: #ffffff !important;
+    margin-bottom: 20px;
+}
+
+.footer-section ul li a {
+    color: #cccccc !important;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-section ul li a:hover {
+    color: #FF6600 !important;
+}
+
+.footer-bottom {
+    text-align: center;
+    color: #cccccc !important;
+    border-top: 1px solid #333;
+    padding-top: 20px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 48px !important;
+    }
+    
+    .nav-menu {
+        gap: 15px;
+    }
+    
+    .nav-menu li a {
+        font-size: 16px;
+        padding: 8px 15px;
+    }
+}

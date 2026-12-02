@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Occasion | TS PNEUS</title>
+    <meta name="description" content="Stock de pneumatiques d'occasion contrôlés chez TS PNEUS à Audincourt / Pays de Montbéliard.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050b12;
+            --bg-soft: #0b1220;
+            --panel: rgba(19, 25, 35, 0.88);
+            --panel-strong: rgba(12, 16, 24, 0.95);
+            --line: rgba(255, 255, 255, 0.08);
+            --text: #f3f5f7;
+            --muted: rgba(255, 255, 255, 0.72);
+            --orange: #FF6600;
+            --orange-soft: #ff8c42;
+            --green: #25D366;
+            --shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at top, rgba(255, 102, 0, 0.12), transparent 30%),
+                linear-gradient(180deg, #040a10 0%, #0a1017 100%);
+            color: var(--text);
+        }
+
+        a { text-decoration: none; }
+
+        img { max-width: 100%; display: block; }
+
+        .container {
+            width: min(1200px, calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(12, 17, 24, 0.76);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .header-content {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            gap: 12px;
+        }
+
+        .navigation {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow-x: auto;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 32px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .logo-text .ts {
+            color: #FF6600;
+            text-shadow: 0 0 15px rgba(255, 102, 0, 0.9), 0 0 30px rgba(255, 102, 0, 0.5);
+        }
+
+        .logo-text .pneus {
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 2px 2px 4px rgba(0, 0, 0, 0.9);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            list-style: none;
+            gap: 8px;
+            padding: 8px 10px;
+            background: rgba(15, 20, 28, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+            margin: 0;
+            min-width: max-content;
+        }
+
+        .quote-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--orange), #d64200);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 800;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(227, 0, 11, 0.25);
+        }
+
+        .nav-menu a {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 16px;
+            border-radius: 999px;
+            color: var(--text);
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu .active a {
+            background: rgba(255, 102, 0, 0.12);
+            color: var(--orange-soft);
+            box-shadow: inset 0 0 0 1px rgba(255, 102, 0, 0.25);
+        }
+
+        .banner {
+            padding: 38px 0 18px;
+            background: linear-gradient(180deg, rgba(255, 102, 0, 0.08), rgba(255, 102, 0, 0.02));
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .banner-box {
+            background: rgba(10, 15, 22, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 26px;
+            box-shadow: var(--shadow);
+            padding: 28px 30px;
+            display: grid;
+            grid-template-columns: 1.3fr auto;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .banner-title {
+            margin: 0 0 12px;
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(1.7rem, 3vw, 3rem);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text);
+        }
+
+        .banner-note {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .banner-note strong {
+            color: var(--orange-soft);
+        }
+
+        .banner-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .banner-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            font-weight: 800;
+            padding: 0.9rem 1.2rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .banner-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .phone-btn {
+            background: linear-gradient(135deg, var(--orange), #d34200);
+            color: white;
+            box-shadow: 0 18px 35px rgba(255, 102, 0, 0.22);
+        }
+
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25D366, #1ebc5b);
+            color: white;
+            box-shadow: 0 18px 35px rgba(37, 211, 102, 0.24);
+        }
+
+        .stock-section {
+            padding: 28px 0 18px;
+        }
+
+        .toolbar {
+            background: rgba(12, 18, 24, 0.9);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1.4fr 0.7fr 0.8fr 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            border-radius: 14px;
+            padding: 0.9rem 1rem 0.9rem 2.8rem;
+            font-size: 0.98rem;
+            outline: none;
+        }
+
+        .search-wrap::before {
+            content: '⌕';
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .select-wrap select,
+        .season-filters button {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            font-size: 0.98rem;
+            outline: none;
+        }
+
+        .season-filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .season-filters button {
+            cursor: pointer;
+            padding: 0.8rem 0.9rem;
+            width: auto;
+            min-width: 90px;
+            transition: 0.2s ease;
+        }
+
+        .season-filters button.active {
+            background: rgba(255, 102, 0, 0.18);
+            border-color: rgba(255, 102, 0, 0.8);
+            color: var(--orange-soft);
+        }
+
+        .results-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 22px;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .view-switcher {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .view-btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 0.55rem 0.75rem;
+            color: var(--muted);
+            background: transparent;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .view-btn.active {
+            color: white;
+            background: var(--orange);
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            opacity: 0.9;
+        }
+
+        .status::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px rgba(37, 211, 102, 0.7);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .results-grid.list-view {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .tyre-card {
+            background: rgba(15, 20, 28, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 22px;
+            padding: 20px 20px 18px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tyre-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--orange), transparent);
+        }
+
+        .list-view .tyre-card {
+            display: grid;
+            grid-template-columns: auto minmax(180px, 1fr) minmax(160px, 0.8fr) auto;
+            column-gap: 24px;
+            align-items: center;
+            padding: 16px 20px;
+        }
+
+        .list-view .season-badge,
+        .list-view .dimension,
+        .list-view .meta,
+        .list-view .price {
+            margin: 0;
+        }
+
+        .list-view .meta {
+            gap: 4px;
+        }
+
+        .list-view .price {
+            font-size: 1.6rem;
+        }
+
+        .list-view .reserve-btn {
+            width: auto;
+            min-width: 130px;
+        }
+
+        .season-badge {
+            display: inline-block;
+            background: rgba(255, 102, 0, 0.12);
+            color: var(--orange-soft);
+            border: 1px solid rgba(255, 102, 0, 0.32);
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            padding: 0.38rem 0.7rem;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .dimension {
+            margin: 0 0 10px;
+            font-weight: 900;
+            font-size: clamp(1.2rem, 2vw, 1.6rem);
+            line-height: 1.25;
+            color: var(--text);
+        }
+
+        .meta {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 18px;
+            color: var(--muted);
+            font-size: 0.96rem;
+        }
+
+        .meta strong { color: var(--text); }
+
+        .price {
+            margin: 0 0 18px;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--orange);
+            text-shadow: 0 0 14px rgba(255, 102, 0, 0.45);
+        }
+
+        .price span {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        .reserve-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--orange), #d34200);
+            color: white;
+            font-weight: 800;
+            padding: 0.9rem 1rem;
+            cursor: pointer;
+            box-shadow: 0 18px 35px rgba(255, 102, 0, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .reserve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 22px 40px rgba(255, 102, 0, 0.35);
+        }
+
+        .empty-state {
+            display: none;
+            margin-top: 26px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 18px;
+            padding: 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-state.show {
+            display: block;
+        }
+
+        .badge-ete {
+            background: rgba(255, 102, 0, 0.18);
+            border: 1px solid rgba(255, 102, 0, 0.55);
+            color: #ffb067;
+        }
+
+        .badge-hiver {
+            background: rgba(0, 191, 255, 0.14);
+            border: 1px solid rgba(0, 191, 255, 0.6);
+            color: #89dcff;
+        }
+
+        .badge-4saisons {
+            background: rgba(36, 202, 131, 0.14);
+            border: 1px solid rgba(36, 202, 131, 0.6);
+            color: #92f0b9;
+        }
+
+        @media (max-width: 900px) {
+            .banner-box {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .banner-actions {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header-content {
+                padding: 0 12px;
+                height: 72px;
+            }
+
+            .logo-text {
+                font-size: 22px;
+                letter-spacing: 2px;
+            }
+
+            .nav-menu {
+                gap: 4px;
+                padding: 6px 8px;
+                overflow-x: auto;
+            }
+
+            .quote-cta {
+                padding: 8px 9px;
+                font-size: 0.68rem;
+            }
+
+            .nav-menu a {
+                padding: 8px 12px;
+                font-size: 0.82rem;
+            }
+
+            .banner-box {
+                padding: 20px 18px;
+            }
+
+            .results-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .list-view .tyre-card {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .list-view .reserve-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <a href="index.html" class="logo-container" aria-label="Accueil TS PNEUS">
+                <div class="logo-text">
+                    <span class="ts">TS</span> <span class="pneus">PNEUS</span>
+                </div>
+            </a>
+
+            <nav class="navigation" aria-label="Navigation principale">
+                <ul class="nav-menu">
+                    <li><a href="index.html#accueil">Accueil</a></li>
+                    <li><a href="index.html#services">Services</a></li>
+                    <li><a href="index.html#marques">Marques</a></li>
+                    <li class="active"><a href="occasion.html">Occasion</a></li>
+                    <li><a href="tarifs.html">Tarifs</a></li>
+                    <li><a href="index.html#nettoyage">Nettoyage</a></li>
+                    <li><a href="index.html#contact">Contact</a></li>
+                </ul>
+            </nav>
+            <a class="quote-cta" href="index.html#demande-devis">⚡ Devis Express</a>
+        </div>
+    </header>
+
+    <section class="banner">
+        <div class="container">
+            <div class="banner-box">
+                <div>
+                    <h1 class="banner-title">Stock Pneumatiques d'Occasion Contrôlés</h1>
+                    <p class="banner-note">
+                        <strong>🔧 Montage &amp; Équilibrage à TARIF RÉDUIT</strong> pour tout achat de pneus d'occasion ou neufs chez TS PNEUS !
+                    </p>
+                </div>
+
+                <div class="banner-actions">
+                    <a class="banner-btn phone-btn" href="tel:0664869951">📞 Appel direct</a>
+                    <a class="banner-btn whatsapp-btn" href="https://wa.me/33664869951?text=Bonjour%20TS%20PNEUS,%20je%20souhaite%20un%20devis%20pour%20des%20pneus" target="_blank" rel="noopener">💬 WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="stock-section">
+        <div class="container">
+            <div class="toolbar">
+                <div class="search-wrap">
+                    <input id="searchInput" type="search" placeholder="Ex. 205/55 R16, 205 55 16, Michelin" aria-label="Recherche pneumatiques">
+                </div>
+
+                <div class="select-wrap">
+                    <select id="diameterFilter" aria-label="Filtrer par diamètre">
+                        <option value="Tous">Diamètre : Tous</option>
+                        <option value="13">13"</option>
+                        <option value="14">14"</option>
+                        <option value="15">15"</option>
+                        <option value="16">16"</option>
+                        <option value="17">17"</option>
+                        <option value="18">18"</option>
+                        <option value="19+">19"+</option>
+                    </select>
+                </div>
+
+                <div class="select-wrap">
+                    <select id="sortFilter" aria-label="Trier les pneus">
+                        <option value="prix-croissant">Trier : prix + bas</option>
+                        <option value="prix-decroissant">Trier : prix + haut</option>
+                        <option value="dimension">Trier : dimension</option>
+                    </select>
+                </div>
+
+                <button id="searchButton" type="button" class="search-btn" aria-label="Valider la recherche de pneus" style="background: linear-gradient(135deg, #ff6b00, #d94c00); color: #fff; border: none; border-radius: 10px; padding: 0.8rem 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 10px 20px rgba(255, 107, 0, 0.2);">Valider</button>
+
+                <div class="season-filters" aria-label="Filtre par saison">
+                    <button type="button" class="season-btn active" data-season="Tous">Tous</button>
+                    <button type="button" class="season-btn" data-season="Été">Été</button>
+                    <button type="button" class="season-btn" data-season="Hiver">Hiver</button>
+                    <button type="button" class="season-btn" data-season="4 Saisons">4 Saisons</button>
+                </div>
+            </div>
+
+            <div class="results-meta">
+                <span id="resultsCount">0 pneu(s) disponible(s)</span>
+                <div class="view-switcher" role="group" aria-label="Mode d'affichage">
+                    <button type="button" class="view-btn active" data-view="grid" aria-pressed="true">Mosaïque</button>
+                    <button type="button" class="view-btn" data-view="list" aria-pressed="false">Liste</button>
+                </div>
+                <span class="status">Chargement des stocks en direct...</span>
+            </div>
+
+            <div id="resultsGrid" class="results-grid" aria-live="polite"></div>
+            <div id="emptyState" class="empty-state">Aucun pneu ne correspond à votre recherche. Essayez une autre dimension ou une autre marque.</div>
+        </div>
+    </main>
+
+    <a class="floating-whatsapp" href="https://wa.me/33664869951?text=Bonjour%20TS%20PNEUS,%20je%20souhaite%20un%20renseignement" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp TS PNEUS">💬 WhatsApp</a>
+    <script>
+        const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgRNg40U2klqnCjuXRFlW9PrZ47kqipCU3owwuuIu-7BFlf-ExeTsIlwo1GDXPaDPwx3kjzqv07-Pr/pub?gid=279094463&single=true&output=csv";
+
+        let allTires = [];
+
+        function parseCSV(text) {
+            const lines = text.trim().split(/\r\n|\n/);
+            if (lines.length < 2) return [];
+
+            const headers = parseCSVLine(lines[0]);
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const row = parseCSVLine(lines[i]);
+                const obj = {};
+                headers.forEach((h, idx) => {
+                    obj[h.trim()] = row[idx] ? row[idx].trim() : '';
+                });
+                data.push(obj);
+            }
+            return data;
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const c = line[i];
+                if (c === '"') {
+                    inQuotes = !inQuotes;
+                } else if (c === ',' && !inQuotes) {
+                    result.push(cur);
+                    cur = '';
+                } else {
+                    cur += c;
+                }
+            }
+
+            result.push(cur);
+            return result;
+        }
+
+        function normalizeNumber(value) {
+            if (value === null || value === undefined) return 0;
+            const parsed = Number.parseFloat(String(value)
+                .replace(/€/g, '')
+                .replace(/\s+/g, '')
+                .replace(',', '.')
+                .replace(/[^0-9.-]/g, ''));
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function normalizeSearchText(value) {
+            return String(value ?? '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/r/g, '')
+                .replace(/[^a-z0-9]/g, '');
+        }
+
+        function extractDiameterNumber(value) {
+            const text = String(value || '');
+            const match = text.match(/(\d{2,3})/);
+            return match ? Number.parseInt(match[1], 10) : 0;
+        }
+
+        function buildDimensionTokens(value) {
+            const normalized = normalizeSearchText(value);
+            if (!normalized) return [];
+
+            const tokens = new Set();
+            tokens.add(normalized);
+
+            const compact = normalized.replace(/\D+/g, '');
+            if (compact && compact.length >= 3) {
+                tokens.add(compact);
+            }
+
+            return [...tokens];
+        }
+
+        function sortTires(list, mode) {
+            const sorted = [...list];
+            if (mode === 'prix-decroissant') {
+                return sorted.sort((a, b) => normalizeNumber(b['Prix Unit. (€)'] || b['Prix'] || '0') - normalizeNumber(a['Prix Unit. (€)'] || a['Prix'] || '0'));
+            }
+            if (mode === 'dimension') {
+                return sorted.sort((a, b) => extractDiameterNumber(b['Diamètre'] || b['Dimension Complète'] || '') - extractDiameterNumber(a['Diamètre'] || a['Dimension Complète'] || ''));
+            }
+            return sorted.sort((a, b) => normalizeNumber(a['Prix Unit. (€)'] || a['Prix'] || '0') - normalizeNumber(b['Prix Unit. (€)'] || b['Prix'] || '0'));
+        }
+
+        async function fetchStock() {
+            const grid = document.getElementById('resultsGrid');
+            const countEl = document.getElementById('resultsCount');
+
+            try {
+                const res = await fetch(CSV_URL);
+                const text = await res.text();
+                const rawData = parseCSV(text);
+
+                allTires = rawData.filter(item => {
+                    const rawDim = String(item['Dimension Complète'] || item['Dimension'] || '').trim();
+                    const rawBrand = String(item['Marque'] || '').trim();
+                    const rawQty = String(item['Qté'] || item['Qte'] || '').trim();
+                    const rawPrice = String(item['Prix Unit. (€)'] || item['Prix'] || '').trim();
+
+                    const dim = rawDim.toLowerCase();
+                    const qtyText = rawQty.toLowerCase();
+                    const priceText = rawPrice.toLowerCase();
+                    const brand = rawBrand.toLowerCase();
+
+                    const qty = Number.parseInt(rawQty.replace(/[^0-9]/g, ''), 10) || 0;
+                    const prix = normalizeNumber(rawPrice);
+
+                    const hasInvalidDimension = !rawDim ||
+                        rawDim === 'Dimension non renseignée' ||
+                        rawDim === '—' ||
+                        rawDim === '---' ||
+                        dim.includes('total') ||
+                        dim.includes('non renseign') ||
+                        dim.includes('lot de') ||
+                        dim.includes('n/a');
+
+                    const hasInvalidQty = !rawQty ||
+                        qty <= 0 ||
+                        qtyText.includes('total') ||
+                        qtyText.includes('lot de') ||
+                        qtyText.includes('non') ||
+                        qtyText.includes('n/a');
+
+                    const hasInvalidPrice = !rawPrice ||
+                        prix <= 0 ||
+                        priceText.includes('total') ||
+                        priceText.includes('non') ||
+                        priceText.includes('n/a');
+
+                    const isTotalRow = brand.includes('total') ||
+                        dim.includes('total') ||
+                        qtyText.includes('total') ||
+                        priceText.includes('total');
+
+                    return !hasInvalidDimension && !hasInvalidQty && !hasInvalidPrice && !isTotalRow;
+                });
+
+                applyFilters();
+            } catch (err) {
+                console.error('Erreur de chargement:', err);
+                if (grid) {
+                    grid.innerHTML = '<p style="color:#ff4444; text-align:center; grid-column:1/-1;">Impossible de charger le stock en direct. Veuillez réessayer ou nous contacter au 06.64.86.99.51.</p>';
+                }
+                if (countEl) {
+                    countEl.textContent = '0 pneu(s) disponible(s)';
+                }
+            }
+        }
+
+        function renderTires(list) {
+            const grid = document.getElementById('resultsGrid');
+            const countEl = document.getElementById('resultsCount');
+            const totalQuantity = list.reduce((total, tire) => {
+                const quantity = Number.parseInt(String(tire['Qté'] || tire['Qte'] || '0').replace(/[^0-9]/g, ''), 10) || 0;
+                return total + quantity;
+            }, 0);
+
+            if (countEl) {
+                countEl.textContent = `${totalQuantity} pneu(s) disponible(s)`;
+            }
+
+            if (!grid) return;
+
+            if (list.length === 0) {
+                grid.innerHTML = '<div style="color:#aaa; text-align:center; padding:40px; grid-column:1/-1;">Aucun pneu ne correspond à vos critères actuels. Contactez-nous au 06.64.86.99.51 pour une recherche sur mesure.</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(p => {
+                const saison = p['Saison / Type'] || p['Saison'] || 'Toutes saisons';
+                const marque = p['Marque'] || 'Marque standard';
+                const dimension = p['Dimension Complète'] || p['Dimension'] || '';
+                const diametre = p['Diamètre'] || p['Diametre'] || '';
+                const gomme = p['Gomme restante (mm)'] || p['Gomme'] || '';
+                const qte = p['Qté'] || p['Qte'] || '2';
+                const prix = p['Prix Unit. (€)'] || p['Prix'] || '25';
+                const etat = p['État / Remarques Détaillées'] || '';
+
+                let badgeClass = 'badge-ete';
+                const saisonLower = String(saison).toLowerCase();
+                if (saisonLower.includes('hiv')) badgeClass = 'badge-hiver';
+                if (saisonLower.includes('4') || saisonLower.includes('saison')) badgeClass = 'badge-4saisons';
+
+                const whatsappMsg = encodeURIComponent(`Bonjour TS PNEUS, je souhaite réserver ${qte} pneu(s) ${marque} en ${dimension} (Réf stock à ${prix}€/unité). Est-ce toujours disponible ?`);
+
+                return `
+                    <article class="tyre-card">
+                        <div class="season-badge ${badgeClass}">${saison}</div>
+                        <h2 class="dimension">${dimension}</h2>
+                        <div class="meta">
+                            <div><strong>Marque :</strong> ${marque}</div>
+                            ${diametre ? `<div><strong>Diamètre :</strong> ${diametre}"</div>` : ''}
+                            ${gomme ? `<div><strong>Gomme restante :</strong> ${gomme} mm</div>` : ''}
+                            ${etat ? `<div><strong>État :</strong> ${etat}</div>` : ''}
+                            <div><strong>Disponibilité :</strong> ${qte}</div>
+                        </div>
+                        <p class="price">${prix.replace(',', '.')} <span>€</span></p>
+                        <a class="reserve-btn" href="https://wa.me/33664869951?text=${whatsappMsg}" target="_blank" rel="noopener noreferrer">Réserver</a>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function applyFilters() {
+            const searchVal = normalizeSearchText(document.getElementById('searchInput')?.value || '');
+            const diamVal = document.getElementById('diameterFilter')?.value || '';
+            const seasonBtn = document.querySelector('.season-btn.active');
+            const selectedSeason = seasonBtn ? (seasonBtn.getAttribute('data-season') || '').trim() : 'Tous';
+            const seasonVal = selectedSeason.toLowerCase();
+            const sortValue = document.getElementById('sortFilter')?.value || 'prix-croissant';
+
+            let filtered = allTires.filter(p => {
+                const dim = normalizeSearchText(p['Dimension Complète'] || p['Dimension'] || '');
+                const brand = normalizeSearchText(p['Marque'] || '');
+                const season = (p['Saison / Type'] || p['Saison'] || '').toLowerCase();
+                const tireDiameter = extractDiameterNumber(p['Diamètre'] || p['Dimension Complète'] || '');
+                const queryTokens = buildDimensionTokens(searchVal);
+
+                const matchSearch = !searchVal ||
+                    dim.includes(searchVal) ||
+                    brand.includes(searchVal) ||
+                    queryTokens.some(token => dim.includes(token) || brand.includes(token)) ||
+                    `${dim}${brand}`.includes(searchVal);
+
+                let matchDiam = true;
+                if (diamVal && diamVal !== 'Tous') {
+                    if (diamVal === '19+') {
+                        matchDiam = tireDiameter >= 19;
+                    } else {
+                        matchDiam = String(tireDiameter) === String(diamVal) || dim.includes(String(diamVal));
+                    }
+                }
+
+                const normalizedSeason = season.replace(/\s+/g, '');
+                const normalizedFilter = seasonVal.replace(/\s+/g, '');
+                const matchSeason = selectedSeason === 'Tous' || !selectedSeason || season.includes(seasonVal) || normalizedSeason.includes(normalizedFilter);
+
+                return matchSearch && matchDiam && matchSeason;
+            });
+
+            filtered = sortTires(filtered, sortValue);
+            renderTires(filtered);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchStock();
+
+            const resultsGrid = document.getElementById('resultsGrid');
+            document.querySelectorAll('.view-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const isListView = button.dataset.view === 'list';
+                    if (resultsGrid) {
+                        resultsGrid.classList.toggle('list-view', isListView);
+                    }
+                    document.querySelectorAll('.view-btn').forEach(viewButton => {
+                        const isActive = viewButton === button;
+                        viewButton.classList.toggle('active', isActive);
+                        viewButton.setAttribute('aria-pressed', String(isActive));
+                    });
+                });
+            });
+
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', applyFilters);
+                searchInput.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        applyFilters();
+                    }
+                });
+            }
+
+            const selectDiam = document.getElementById('diameterFilter');
+            if (selectDiam) selectDiam.addEventListener('change', applyFilters);
+
+            const sortSelect = document.getElementById('sortFilter');
+            if (sortSelect) {
+                sortSelect.addEventListener('change', applyFilters);
+            }
+
+            const seasonButtons = document.querySelectorAll('.season-btn');
+            seasonButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    seasonButtons.forEach(b => b.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    applyFilters();
+                });
+            });
+
+            const searchButton = document.getElementById('searchButton');
+            if (searchButton) {
+                searchButton.addEventListener('click', applyFilters);
+            }
+        });
+    </script>
+</body>
+</html>
